@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.api import auth
+from app.api import auth, credits, convert, files
+from app.processors.registry import register_all_processors
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -17,8 +18,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 注册所有格式处理器
+register_all_processors()
+
 # 注册路由
 app.include_router(auth.router)
+app.include_router(credits.router)
+app.include_router(convert.router)
+app.include_router(files.router)
 
 
 @app.get("/")
