@@ -1,0 +1,59 @@
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="card profile-card">
+    <view class="profile-header">
+      <image class="avatar" src="{{userInfo.avatar_url || '/images/default-avatar.png'}}" />
+      <view class="user-detail">
+        <text class="nickname">{{userInfo.nickname || '未登录'}}</text>
+        <text class="member-level">{{memberLevelText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分信息 -->
+  <view class="card credit-card">
+    <view class="credit-row">
+      <view class="credit-item">
+        <text class="credit-label">积分余额</text>
+        <text class="credit-value">{{userInfo.credit_balance || 0}}</text>
+      </view>
+      <view class="credit-item">
+        <text class="credit-label">免费次数</text>
+        <text class="credit-value">{{userInfo.free_conversions_left || 0}}</text>
+      </view>
+    </view>
+    <button class="btn-recharge" bindtap="goCredits">充值积分</button>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-section">
+    <view class="card menu-item" bindtap="goHistory">
+      <view class="menu-icon">📋</view>
+      <text class="menu-text">转换历史</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="card menu-item" bindtap="goCredits">
+      <view class="menu-icon">💰</view>
+      <text class="menu-text">我的积分</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="card menu-item" bindtap="showAbout">
+      <view class="menu-icon">ℹ️</view>
+      <text class="menu-text">关于我们</text>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="card menu-item" bindtap="showFeedback">
+      <view class="menu-icon">💬</view>
+      <text class="menu-text">意见反馈</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info">
+    <text class="version-text">版本 1.0.0</text>
+  </view>
+</view>

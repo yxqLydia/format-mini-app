@@ -1,0 +1,82 @@
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="card user-card">
+    <view class="user-info">
+      <image class="avatar" src="{{userInfo.avatar_url || '/images/default-avatar.png'}}" />
+      <view class="user-detail">
+        <text class="nickname">{{userInfo.nickname || '未登录'}}</text>
+        <view class="credit-info">
+          <text class="credit-label">积分余额：</text>
+          <text class="credit-value">{{userInfo.credit_balance || 0}}</text>
+          <text class="free-count" wx:if="{{userInfo.free_conversions_left > 0}}">
+            （剩余{{userInfo.free_conversions_left}}次免费）
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Markdown 转换区 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="title-icon">📝</text>
+      <text class="title-text">Markdown 转换</text>
+    </view>
+    <view class="convert-grid">
+      <view class="convert-item" wx:for="{{markdownConverts}}" wx:key="target" 
+            bindtap="goConvert" data-source="md" data-target="{{item.target}}">
+        <view class="item-icon">{{item.icon}}</view>
+        <text class="item-name">{{item.name}}</text>
+        <text class="item-credit">{{item.credit}}积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- PDF 转换区 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="title-icon">📄</text>
+      <text class="title-text">PDF 转换</text>
+    </view>
+    <view class="convert-grid">
+      <view class="convert-item" wx:for="{{pdfConverts}}" wx:key="target"
+            bindtap="goConvert" data-source="pdf" data-target="{{item.target}}">
+        <view class="item-icon">{{item.icon}}</view>
+        <text class="item-name">{{item.name}}</text>
+        <text class="item-credit">{{item.credit}}积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Word 转换区 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="title-icon">📘</text>
+      <text class="title-text">Word 转换</text>
+    </view>
+    <view class="convert-grid">
+      <view class="convert-item" wx:for="{{wordConverts}}" wx:key="target"
+            bindtap="goConvert" data-source="docx" data-target="{{item.target}}">
+        <view class="item-icon">{{item.icon}}</view>
+        <text class="item-name">{{item.name}}</text>
+        <text class="item-credit">{{item.credit}}积分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 图片转换区 -->
+  <view class="section">
+    <view class="section-title">
+      <text class="title-icon">🖼️</text>
+      <text class="title-text">图片转换</text>
+    </view>
+    <view class="convert-grid">
+      <view class="convert-item" wx:for="{{imageConverts}}" wx:key="target"
+            bindtap="goConvert" data-source="{{item.source}}" data-target="{{item.target}}">
+        <view class="item-icon">{{item.icon}}</view>
+        <text class="item-name">{{item.name}}</text>
+        <text class="item-credit">{{item.credit}}积分</text>
+      </view>
+    </view>
+  </view>
+</view>

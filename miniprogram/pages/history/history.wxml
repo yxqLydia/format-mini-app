@@ -1,0 +1,46 @@
+<view class="container">
+  <!-- 历史记录列表 -->
+  <view class="history-list" wx:if="{{historyList.length > 0}}">
+    <view class="card history-item" wx:for="{{historyList}}" wx:key="id">
+      <view class="item-header">
+        <view class="convert-type">
+          <text class="format-badge">{{item.source_format}}</text>
+          <text class="arrow">→</text>
+          <text class="format-badge">{{item.target_format}}</text>
+        </view>
+        <view class="status-badge status-{{item.status}}">
+          {{item.statusText}}
+        </view>
+      </view>
+      
+      <view class="item-info">
+        <view class="info-row">
+          <text class="info-label">转换时间</text>
+          <text class="info-value">{{item.created_at}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">消耗积分</text>
+          <text class="info-value">{{item.credit_cost}}</text>
+        </view>
+      </view>
+
+      <view class="item-actions" wx:if="{{item.status === 'completed'}}">
+        <button class="btn-action" bindtap="downloadFile" data-id="{{item.id}}">
+          下载文件
+        </button>
+        <button class="btn-action" bindtap="convertAgain" 
+                data-source="{{item.source_format}}" 
+                data-target="{{item.target_format}}">
+          再次转换
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{historyList.length === 0}}">
+    <text class="empty-icon">📋</text>
+    <text class="empty-text">暂无转换记录</text>
+    <button class="btn-primary" bindtap="goHome">开始转换</button>
+  </view>
+</view>

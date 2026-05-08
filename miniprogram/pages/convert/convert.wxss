@@ -1,0 +1,209 @@
+.convert-info {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #FFFFFF;
+}
+
+.format-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.format-box {
+  flex: 1;
+  text-align: center;
+}
+
+.format-label {
+  display: block;
+  font-size: 24rpx;
+  opacity: 0.8;
+  margin-bottom: 10rpx;
+}
+
+.format-value {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.arrow {
+  font-size: 48rpx;
+  margin: 0 20rpx;
+}
+
+.upload-area {
+  text-align: center;
+  padding: 80rpx 40rpx;
+  border: 2rpx dashed #D9D9D9;
+  border-radius: 12rpx;
+  background-color: #FAFAFA;
+}
+
+.upload-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.upload-text {
+  display: block;
+  font-size: 32rpx;
+  color: #333333;
+  margin-bottom: 10rpx;
+}
+
+.upload-hint {
+  display: block;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.file-detail {
+  display: flex;
+  align-items: center;
+}
+
+.file-icon {
+  font-size: 60rpx;
+  margin-right: 20rpx;
+}
+
+.file-content {
+  flex: 1;
+}
+
+.file-name {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.file-size {
+  display: block;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.file-action {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F5F5F5;
+  border-radius: 30rpx;
+}
+
+.action-text {
+  font-size: 32rpx;
+  color: #999999;
+}
+
+.estimate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.estimate-row:last-child {
+  margin-bottom: 0;
+}
+
+.estimate-label {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.estimate-value {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #4A90E2;
+}
+
+.action-buttons {
+  margin-top: 40rpx;
+}
+
+.progress-status {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.status-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.status-text {
+  font-size: 32rpx;
+  color: #333333;
+}
+
+.progress-bar {
+  height: 8rpx;
+  background-color: #F0F0F0;
+  border-radius: 4rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #4A90E2, #667eea);
+  animation: progress 1.5s ease-in-out infinite;
+}
+
+@keyframes progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.result-success {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.success-icon {
+  font-size: 100rpx;
+  color: #52C41A;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.success-text {
+  font-size: 36rpx;
+  color: #333333;
+  font-weight: 600;
+}
+
+.btn-secondary {
+  margin-top: 20rpx;
+}
+
+.error-info {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.error-icon {
+  font-size: 100rpx;
+  color: #F5222D;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.error-text {
+  font-size: 36rpx;
+  color: #333333;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.error-message {
+  font-size: 24rpx;
+  color: #999999;
+}

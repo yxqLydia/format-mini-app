@@ -1,0 +1,201 @@
+.balance-card {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: #FFFFFF;
+  text-align: center;
+  padding: 60rpx 40rpx;
+}
+
+.balance-title {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+.balance-amount {
+  margin: 30rpx 0;
+}
+
+.amount-number {
+  font-size: 80rpx;
+  font-weight: 700;
+}
+
+.amount-unit {
+  font-size: 32rpx;
+  margin-left: 10rpx;
+  opacity: 0.9;
+}
+
+.balance-info {
+  margin-top: 20rpx;
+}
+
+.info-text {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 20rpx;
+  padding: 0 10rpx;
+}
+
+.earn-card {
+  display: flex;
+  align-items: center;
+  padding: 40rpx;
+  margin-bottom: 20rpx;
+}
+
+.earn-icon {
+  font-size: 60rpx;
+  margin-right: 30rpx;
+}
+
+.earn-content {
+  flex: 1;
+}
+
+.earn-title {
+  display: block;
+  font-size: 32rpx;
+  color: #333333;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.earn-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.earn-reward {
+  text-align: right;
+}
+
+.reward-amount {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #4A90E2;
+}
+
+.reward-unit {
+  font-size: 24rpx;
+  color: #999999;
+  margin-left: 5rpx;
+}
+
+.recharge-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+  padding: 30rpx;
+}
+
+.option-item {
+  position: relative;
+  text-align: center;
+  padding: 40rpx 20rpx;
+  border: 2rpx solid #E8E8E8;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+}
+
+.option-item:active {
+  transform: scale(0.95);
+  border-color: #4A90E2;
+  background-color: #F0F7FF;
+}
+
+.option-amount {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #333333;
+  margin-bottom: 10rpx;
+}
+
+.option-credits {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.option-badge {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 20rpx;
+}
+
+.history-list {
+  padding: 0;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #F0F0F0;
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-info {
+  flex: 1;
+}
+
+.history-desc {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+  margin-bottom: 8rpx;
+}
+
+.history-time {
+  display: block;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.history-amount {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.amount-plus {
+  color: #52C41A;
+}
+
+.amount-minus {
+  color: #F5222D;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 100rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 100rpx;
+  display: block;
+  margin-bottom: 20rpx;
+  opacity: 0.3;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999999;
+}

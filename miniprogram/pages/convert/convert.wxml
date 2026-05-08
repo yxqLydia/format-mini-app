@@ -1,0 +1,91 @@
+<view class="container">
+  <!-- 转换信息 -->
+  <view class="card convert-info">
+    <view class="format-display">
+      <view class="format-box">
+        <text class="format-label">源格式</text>
+        <text class="format-value">{{sourceFormat}}</text>
+      </view>
+      <view class="arrow">→</view>
+      <view class="format-box">
+        <text class="format-label">目标格式</text>
+        <text class="format-value">{{targetFormat}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 文件上传 -->
+  <view class="card" wx:if="{{!fileInfo}}">
+    <view class="upload-area" bindtap="chooseFile">
+      <view class="upload-icon">📁</view>
+      <text class="upload-text">点击选择文件</text>
+      <text class="upload-hint">支持最大 50MB</text>
+    </view>
+  </view>
+
+  <!-- 已选文件 -->
+  <view class="card file-info" wx:if="{{fileInfo}}">
+    <view class="file-detail">
+      <view class="file-icon">📄</view>
+      <view class="file-content">
+        <text class="file-name">{{fileInfo.file_name}}</text>
+        <text class="file-size">{{fileSize}}</text>
+      </view>
+      <view class="file-action" bindtap="removeFile">
+        <text class="action-text">✕</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分预估 -->
+  <view class="card credit-estimate" wx:if="{{fileInfo}}">
+    <view class="estimate-row">
+      <text class="estimate-label">预估消耗积分</text>
+      <text class="estimate-value">{{estimatedCredits}}</text>
+    </view>
+    <view class="estimate-row">
+      <text class="estimate-label">当前积分余额</text>
+      <text class="estimate-value {{creditBalance >= estimatedCredits ? 'text-success' : 'text-error'}}">
+        {{creditBalance}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 转换按钮 -->
+  <view class="action-buttons" wx:if="{{fileInfo}}">
+    <button class="btn-primary" bindtap="startConvert" disabled="{{converting}}">
+      {{converting ? '转换中...' : '开始转换'}}
+    </button>
+  </view>
+
+  <!-- 转换进度 -->
+  <view class="card convert-progress" wx:if="{{taskId}}">
+    <view class="progress-status">
+      <text class="status-icon">{{statusIcon}}</text>
+      <text class="status-text">{{statusText}}</text>
+    </view>
+    <view class="progress-bar" wx:if="{{status === 'processing'}}">
+      <view class="progress-fill"></view>
+    </view>
+  </view>
+
+  <!-- 转换结果 -->
+  <view class="card convert-result" wx:if="{{status === 'completed' && downloadUrl}}">
+    <view class="result-success">
+      <text class="success-icon">✓</text>
+      <text class="success-text">转换成功！</text>
+    </view>
+    <button class="btn-primary" bindtap="downloadFile">下载文件</button>
+    <button class="btn-secondary" bindtap="convertAgain">再次转换</button>
+  </view>
+
+  <!-- 转换失败 -->
+  <view class="card convert-error" wx:if="{{status === 'failed'}}">
+    <view class="error-info">
+      <text class="error-icon">✕</text>
+      <text class="error-text">转换失败</text>
+      <text class="error-message">{{errorMessage}}</text>
+    </view>
+    <button class="btn-secondary" bindtap="convertAgain">重新转换</button>
+  </view>
+</view>

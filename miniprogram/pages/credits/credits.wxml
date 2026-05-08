@@ -1,0 +1,63 @@
+<view class="container">
+  <!-- 积分余额卡片 -->
+  <view class="card balance-card">
+    <view class="balance-header">
+      <text class="balance-title">我的积分</text>
+    </view>
+    <view class="balance-amount">
+      <text class="amount-number">{{creditBalance}}</text>
+      <text class="amount-unit">积分</text>
+    </view>
+    <view class="balance-info" wx:if="{{freeConversions > 0}}">
+      <text class="info-text">剩余 {{freeConversions}} 次免费转换</text>
+    </view>
+  </view>
+
+  <!-- 获取积分方式 -->
+  <view class="section">
+    <view class="section-title">获取积分</view>
+    
+    <view class="card earn-card" bindtap="watchAd">
+      <view class="earn-icon">📺</view>
+      <view class="earn-content">
+        <text class="earn-title">观看广告</text>
+        <text class="earn-desc">观看激励视频广告获取积分</text>
+      </view>
+      <view class="earn-reward">
+        <text class="reward-amount">+2</text>
+        <text class="reward-unit">积分</text>
+      </view>
+    </view>
+
+    <view class="card recharge-options">
+      <view class="option-item" wx:for="{{rechargeOptions}}" wx:key="amount"
+            bindtap="recharge" data-amount="{{item.amount}}">
+        <view class="option-amount">¥{{item.amount}}</view>
+        <view class="option-credits">{{item.credits}}积分</view>
+        <view class="option-badge" wx:if="{{item.badge}}">{{item.badge}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分记录 -->
+  <view class="section">
+    <view class="section-title">积分记录</view>
+    
+    <view class="card history-list" wx:if="{{creditHistory.length > 0}}">
+      <view class="history-item" wx:for="{{creditHistory}}" wx:key="id">
+        <view class="history-info">
+          <text class="history-desc">{{item.description}}</text>
+          <text class="history-time">{{item.created_at}}</text>
+        </view>
+        <view class="history-amount {{item.amount > 0 ? 'amount-plus' : 'amount-minus'}}">
+          {{item.amount > 0 ? '+' : ''}}{{item.amount}}
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{creditHistory.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无积分记录</text>
+    </view>
+  </view>
+</view>

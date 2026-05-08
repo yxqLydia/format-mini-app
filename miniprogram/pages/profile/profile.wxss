@@ -1,0 +1,111 @@
+.profile-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #FFFFFF;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 60rpx;
+  margin-right: 30rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.user-detail {
+  flex: 1;
+}
+
+.nickname {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 10rpx;
+}
+
+.member-level {
+  display: inline-block;
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 20rpx;
+}
+
+.credit-card {
+  margin-bottom: 30rpx;
+}
+
+.credit-row {
+  display: flex;
+  margin-bottom: 30rpx;
+}
+
+.credit-item {
+  flex: 1;
+  text-align: center;
+}
+
+.credit-label {
+  display: block;
+  font-size: 26rpx;
+  color: #999999;
+  margin-bottom: 10rpx;
+}
+
+.credit-value {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #4A90E2;
+}
+
+.btn-recharge {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #FFFFFF;
+  border-radius: 8rpx;
+  padding: 24rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.menu-section {
+  margin-bottom: 40rpx;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.menu-icon {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+}
+
+.menu-text {
+  flex: 1;
+  font-size: 30rpx;
+  color: #333333;
+}
+
+.menu-arrow {
+  font-size: 40rpx;
+  color: #CCCCCC;
+}
+
+.version-info {
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.version-text {
+  font-size: 24rpx;
+  color: #CCCCCC;
+}
