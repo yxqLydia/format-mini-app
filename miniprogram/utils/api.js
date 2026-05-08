@@ -83,25 +83,14 @@ const api = {
   },
 
   executeConvert(userId, sourceFormat, targetFormat, fileId) {
-    return request('/convert/execute', {
+    return request(`/convert/execute?user_id=${userId}`, {
       method: 'POST',
       data: {
         source_format: sourceFormat,
         target_format: targetFormat,
         file_id: fileId
       },
-      header: {
-        'Content-Type': 'application/json'
-      }
-    }).then(res => {
-      return request(`/convert/execute?user_id=${userId}`, {
-        method: 'POST',
-        data: {
-          source_format: sourceFormat,
-          target_format: targetFormat,
-          file_id: fileId
-        }
-      })
+      header: { 'Content-Type': 'application/json' }
     })
   },
 

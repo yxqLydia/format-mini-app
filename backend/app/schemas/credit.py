@@ -1,18 +1,29 @@
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, Field
+from typing import Optional, List
 from datetime import datetime
 from app.models.credit import CreditChangeType
 
 
-class CreditChange(BaseModel):
-    change_type: CreditChangeType
-    amount: int
-    description: Optional[str] = None
-
-
 class CreditBalanceResponse(BaseModel):
-    credit_balance: int
-    free_conversions_left: int
+    user_id: int
+    balance: int
+
+
+class CreditRechargeRequest(BaseModel):
+    user_id: int
+    amount: int = Field(..., gt=0, description="充值金额（元）")
+
+
+class CreditRechargeResponse(BaseModel):
+    success: bool
+    credits_added: int
+    new_balance: int
+
+
+class CreditAdRewardResponse(BaseModel):
+    success: bool
+    credits_earned: int
+    new_balance: int
 
 
 class CreditLogResponse(BaseModel):
@@ -27,5 +38,5 @@ class CreditLogResponse(BaseModel):
         from_attributes = True
 
 
-class AdRewardRequest(BaseModel):
-    pass  # 观看广告无需额外参数
+class CreditHistoryResponse(BaseModel):
+    logs: List[CreditLogResponse]

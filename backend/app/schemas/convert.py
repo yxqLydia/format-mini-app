@@ -42,6 +42,7 @@ class ConvertTaskResponse(BaseModel):
     target_format: str
     status: TaskStatus
     credit_cost: int
+    result_file_id: Optional[int] = None
     created_at: datetime
     completed_at: Optional[datetime]
 

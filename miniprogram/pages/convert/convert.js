@@ -4,7 +4,9 @@ const util = require('../../utils/util')
 
 Page({
   data: {
-    sourceFormat: '',
+    sourceKey: '',      // 原始格式 key，如 'md', 'pdf'
+    targetKey: '',
+    sourceFormat: '',   // 显示名，如 'Markdown', 'PDF'
     targetFormat: '',
     fileInfo: null,
     fileSize: '',
@@ -22,6 +24,8 @@ Page({
 
   onLoad(options) {
     this.setData({
+      sourceKey: options.source,
+      targetKey: options.target,
       sourceFormat: util.getFormatName(options.source),
       targetFormat: util.getFormatName(options.target)
     })
@@ -38,9 +42,7 @@ Page({
     const userId = app.globalData.userId
     if (userId) {
       api.getCreditBalance(userId).then(res => {
-        this.setData({
-          creditBalance: res.balance
-        })
+        this.setData({ creditBalance: res.balance })
       })
     }
   },
@@ -55,7 +57,6 @@ Page({
           util.showToast('文件大小不能超过 50MB')
           return
         }
-        
         this.setData({
           fileInfo: {
             path: file.path,
@@ -64,7 +65,6 @@ Page({
           },
           fileSize: util.formatFileSize(file.size)
         })
-        
         this.estimateCredits(file.size)
       }
     })
@@ -73,39 +73,26 @@ Page({
   estimateCredits(fileSize) {
     const baseCost = this.getBaseCost()
     const fileSizeMB = fileSize / (1024 * 1024)
-    
     let credits = baseCost
     if (fileSizeMB > 2) {
-      const extraMB = fileSizeMB - 2
-      const extraCost = Math.ceil(extraMB / 2)
-      credits += extraCost
+      credits += Math.ceil((fileSizeMB - 2) / 2)
     }
-    
-    this.setData({
-      estimatedCredits: credits
-    })
+    this.setData({ estimatedCredits: credits })
   },
 
   getBaseCost() {
-    const source = this.data.sourceFormat.toLowerCase()
-    const target = this.data.targetFormat.toLowerCase()
-    
+    const source = this.data.sourceKey
+    const target = this.data.targetKey
     const lowCostPairs = ['md-txt', 'txt-md', 'md-html', 'html-md']
-    const mediumCostPairs = ['md-word', 'md-pdf', 'word-txt', 'word-pdf', 'jpg-pdf', 'png-pdf']
-    
+    const mediumCostPairs = ['md-docx', 'md-pdf', 'docx-txt', 'docx-pdf', 'jpg-pdf', 'jpeg-pdf', 'png-pdf']
     const pair = `${source}-${target}`
-    
     if (lowCostPairs.includes(pair)) return 1
     if (mediumCostPairs.includes(pair)) return 2
     return 5
   },
 
   removeFile() {
-    this.setData({
-      fileInfo: null,
-      fileSize: '',
-      estimatedCredits: 0
-    })
+    this.setData({ fileInfo: null, fileSize: '', estimatedCredits: 0 })
   },
 
   startConvert() {
@@ -115,9 +102,7 @@ Page({
         content: '您的积分不足，是否前往充值？',
         success: (res) => {
           if (res.confirm) {
-            wx.switchTab({
-              url: '/pages/credits/credits'
-            })
+            wx.switchTab({ url: '/pages/credits/credits' })
           }
         }
       })
@@ -128,16 +113,10 @@ Page({
     util.showLoading('上传文件中...')
 
     const userId = app.globalData.userId
-    
+
     api.uploadFile(userId, this.data.fileInfo.path).then(uploadRes => {
       util.showLoading('开始转换...')
-      
-      return api.executeConvert(
-        userId,
-        this.data.sourceFormat.toLowerCase(),
-        this.data.targetFormat.toLowerCase(),
-        uploadRes.file_id
-      )
+      return api.executeConvert(userId, this.data.sourceKey, this.data.targetKey, uploadRes.file_id)
     }).then(convertRes => {
       util.hideLoading()
       this.setData({
@@ -146,11 +125,10 @@ Page({
         statusText: '转换中...',
         statusIcon: '⏳'
       })
-      
       this.startPolling()
     }).catch(err => {
       util.hideLoading()
-      util.showToast('转换失败：' + (err.errMsg || '未知错误'))
+      util.showToast('转换失败：' + (err.data && err.data.detail || err.errMsg || '未知错误'))
       this.setData({ converting: false })
     })
   },
@@ -159,7 +137,6 @@ Page({
     const pollTimer = setInterval(() => {
       this.checkConvertStatus()
     }, 2000)
-    
     this.setData({ pollTimer })
   },
 
@@ -189,34 +166,27 @@ Page({
   },
 
   downloadFile() {
+    const fileId = this.data.downloadUrl.split('/').pop()
     wx.downloadFile({
-      url: api.getDownloadUrl(this.data.downloadUrl.split('/').pop()),
+      url: api.getDownloadUrl(fileId),
       success: (res) => {
         if (res.statusCode === 200) {
           wx.openDocument({
             filePath: res.tempFilePath,
-            success: () => {
-              util.showToast('文件已打开', 'success')
-            }
+            success: () => util.showToast('文件已打开', 'success')
           })
         }
       },
-      fail: () => {
-        util.showToast('下载失败')
-      }
+      fail: () => util.showToast('下载失败')
     })
   },
 
   convertAgain() {
+    if (this.data.pollTimer) clearInterval(this.data.pollTimer)
     this.setData({
-      fileInfo: null,
-      fileSize: '',
-      estimatedCredits: 0,
-      converting: false,
-      taskId: '',
-      status: '',
-      downloadUrl: '',
-      errorMessage: ''
+      fileInfo: null, fileSize: '', estimatedCredits: 0,
+      converting: false, taskId: '', status: '',
+      downloadUrl: '', errorMessage: '', pollTimer: null
     })
   }
 })

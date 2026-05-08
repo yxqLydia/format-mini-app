@@ -94,7 +94,7 @@ def execute_conversion(
         credit_cost=estimated_credits
     )
 
-    background_tasks.add_task(TaskProcessor.process_convert_task, db, task.task_id)
+    background_tasks.add_task(TaskProcessor.process_convert_task, task.task_id)
 
     return {
         "task_id": task.task_id,
@@ -136,4 +136,26 @@ def get_conversion_history(
     db: Session = Depends(get_db)
 ):
     tasks = ConvertService.get_user_tasks(db, user_id, limit, offset)
-    return {"tasks": tasks}
+
+    result = []
+    for task in tasks:
+        task_dict = {
+            "id": task.id,
+            "task_id": task.task_id,
+            "source_format": task.source_format,
+            "target_format": task.target_format,
+            "status": task.status,
+            "credit_cost": task.credit_cost,
+            "created_at": task.created_at,
+            "completed_at": task.completed_at,
+            "result_file_id": None
+        }
+        if task.result_file_id:
+            result_file = db.query(FileRecord).filter(
+                FileRecord.id == task.result_file_id
+            ).first()
+            if result_file:
+                task_dict["result_file_id"] = result_file.file_id
+        result.append(task_dict)
+
+    return {"tasks": result}
