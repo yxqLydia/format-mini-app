@@ -99,15 +99,28 @@ class ConvertService:
 
     @staticmethod
     def get_supported_conversions():
-        return [
-            {"source": "md", "target": "docx", "name": "Markdown → Word"},
-            {"source": "md", "target": "pdf", "name": "Markdown → PDF"},
-            {"source": "md", "target": "txt", "name": "Markdown → TXT"},
-            {"source": "md", "target": "html", "name": "Markdown → HTML"},
-            {"source": "pdf", "target": "docx", "name": "PDF → Word"},
-            {"source": "pdf", "target": "jpg", "name": "PDF → 图片"},
-            {"source": "docx", "target": "pdf", "name": "Word → PDF"},
-            {"source": "docx", "target": "txt", "name": "Word → TXT"},
-            {"source": "jpg", "target": "pdf", "name": "图片 → PDF"},
-            {"source": "png", "target": "pdf", "name": "图片 → PDF"},
-        ]
+        from app.core.convert_engine import engine
+        name_map = {
+            ('md', 'docx'): 'Markdown → Word',
+            ('md', 'pdf'):  'Markdown → PDF',
+            ('md', 'txt'):  'Markdown → TXT',
+            ('md', 'html'): 'Markdown → HTML',
+            ('pdf', 'docx'): 'PDF → Word',
+            ('pdf', 'jpg'):  'PDF → 图片',
+            ('pdf', 'jpeg'): 'PDF → 图片',
+            ('docx', 'pdf'): 'Word → PDF',
+            ('docx', 'txt'): 'Word → TXT',
+            ('jpg', 'pdf'):  '图片 → PDF',
+            ('jpeg', 'pdf'): '图片 → PDF',
+            ('png', 'pdf'):  '图片 → PDF',
+        }
+        result = []
+        for src, tgt in engine.registry.keys():
+            if tgt == 'compressed':
+                continue
+            result.append({
+                "source": src,
+                "target": tgt,
+                "name": name_map.get((src, tgt), f"{src.upper()} → {tgt.upper()}")
+            })
+        return result
