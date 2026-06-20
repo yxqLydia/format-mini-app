@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "文件转换",
+  "disableScroll": true,
   "usingComponents": {}
 }

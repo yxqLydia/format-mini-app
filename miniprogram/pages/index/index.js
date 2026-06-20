@@ -1,48 +1,67 @@
-const app = getApp()
-const api = require('../../utils/api')
-
 Page({
   data: {
-    userInfo: {},
-    markdownConverts: [
-      { target: 'docx', name: 'MD → Word', icon: '📘', credit: 2 },
-      { target: 'pdf', name: 'MD → PDF', icon: '📄', credit: 2 },
-      { target: 'txt', name: 'MD → TXT', icon: '📝', credit: 1 },
-      { target: 'html', name: 'MD → HTML', icon: '🌐', credit: 1 }
+    activeTab: 'hot',
+    hotTools: [
+      { source: 'md', target: 'pdf', name: 'MD → PDF', icon: '📄' },
+      { source: 'md', target: 'docx', name: 'MD → Word', icon: '📘' },
+      { source: 'pdf', target: 'docx', name: 'PDF → Word', icon: '📝' },
+      { source: 'docx', target: 'pdf', name: 'Word → PDF', icon: '🔄' },
+      { source: 'jpg', target: 'pdf', name: '图片 → PDF', icon: '🖼️' },
+      { source: 'svg', target: 'png', name: 'SVG → PNG', icon: '🎨' },
+      { source: 'md', target: 'html', name: 'MD → HTML', icon: '🌐' },
+      { source: 'pdf', target: 'jpg', name: 'PDF → 图片', icon: '🖼️' },
+      { source: 'md', target: 'txt', name: 'MD → TXT', icon: '📃' }
     ],
-    pdfConverts: [
-      { target: 'docx', name: 'PDF → Word', icon: '📘', credit: 5 },
-      { target: 'jpg', name: 'PDF → 图片', icon: '🖼️', credit: 5 }
-    ],
-    wordConverts: [
-      { target: 'pdf', name: 'Word → PDF', icon: '📄', credit: 2 },
-      { target: 'txt', name: 'Word → TXT', icon: '📝', credit: 2 }
-    ],
-    imageConverts: [
-      { source: 'jpg', target: 'pdf', name: '图片 → PDF', icon: '📄', credit: 2 },
-      { source: 'png', target: 'pdf', name: '图片 → PDF', icon: '📄', credit: 2 }
+    categories: [
+      {
+        name: 'Markdown 工具',
+        icon: '✏️',
+        color: '#7C6AF7',
+        bgColor: '#F0EEFF',
+        tools: [
+          { source: 'md', target: 'pdf', name: 'MD → PDF' },
+          { source: 'md', target: 'docx', name: 'MD → Word' },
+          { source: 'md', target: 'txt', name: 'MD → TXT' },
+          { source: 'md', target: 'html', name: 'MD → HTML' }
+        ]
+      },
+      {
+        name: 'PDF 工具',
+        icon: '📄',
+        color: '#F76A6A',
+        bgColor: '#FFF0F0',
+        tools: [
+          { source: 'pdf', target: 'docx', name: 'PDF → Word' },
+          { source: 'pdf', target: 'jpg', name: 'PDF → 图片' }
+        ]
+      },
+      {
+        name: '转为 PDF',
+        icon: '🔄',
+        color: '#F7A23A',
+        bgColor: '#FFF7EC',
+        tools: [
+          { source: 'docx', target: 'pdf', name: 'Word → PDF' },
+          { source: 'jpg', target: 'pdf', name: 'JPG → PDF' },
+          { source: 'png', target: 'pdf', name: 'PNG → PDF' }
+        ]
+      },
+      {
+        name: '图片工具',
+        icon: '🖼️',
+        color: '#3AC9A2',
+        bgColor: '#EDFAF6',
+        tools: [
+          { source: 'jpg', target: 'pdf', name: 'JPG → PDF' },
+          { source: 'png', target: 'pdf', name: 'PNG → PDF' },
+          { source: 'svg', target: 'png', name: 'SVG → PNG' }
+        ]
+      }
     ]
   },
 
-  onLoad() {
-    this.loadUserInfo()
-  },
-
-  onShow() {
-    this.loadUserInfo()
-  },
-
-  loadUserInfo() {
-    const userId = app.globalData.userId
-    if (userId) {
-      api.getUserProfile(userId).then(res => {
-        this.setData({
-          userInfo: res
-        })
-      }).catch(err => {
-        console.error('获取用户信息失败', err)
-      })
-    }
+  switchTab(e) {
+    this.setData({ activeTab: e.currentTarget.dataset.tab })
   },
 
   goConvert(e) {

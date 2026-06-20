@@ -6,11 +6,15 @@ Page({
   data: {
     creditBalance: 0,
     freeConversions: 0,
+    checkin: {
+      checked: false,
+      consecutive: 0
+    },
     rechargeOptions: [
-      { amount: 1, credits: 10, badge: '' },
-      { amount: 5, credits: 50, badge: '' },
-      { amount: 10, credits: 100, badge: '推荐' },
-      { amount: 50, credits: 500, badge: '超值' }
+      { amount: 1,  credits: 10,  badge: '' },
+      { amount: 5,  credits: 50,  badge: '' },
+      { amount: 10, credits: 100, badge: '推荐', badgeColor: '#7C6AF7', badgeBg: '#EEF0FF' },
+      { amount: 50, credits: 500, badge: '超值', badgeColor: '#F76A6A', badgeBg: '#FFEEEE' }
     ],
     creditHistory: []
   },
@@ -29,17 +33,42 @@ Page({
 
     this.loadCreditBalance(userId)
     this.loadCreditHistory(userId)
+    this.loadCheckinStatus(userId)
+  },
+
+  loadCheckinStatus(userId) {
+    api.getCheckinStatus(userId).then(res => {
+      this.setData({
+        checkin: {
+          checked: res.checked_in_today,
+          consecutive: res.consecutive_days || 0
+        }
+      })
+    }).catch(() => {})
+  },
+
+  onCheckin() {
+    if (this.data.checkin.checked) {
+      util.showToast('今日已签到')
+      return
+    }
+    api.checkin(app.globalData.userId).then(res => {
+      if (res.success) {
+        util.showToast(`签到成功 +${res.consecutive_days >= 7 && res.consecutive_days % 7 === 0 ? 4 : 1} 积分`, 'success')
+        this.setData({
+          checkin: { checked: true, consecutive: res.consecutive_days }
+        })
+        this.loadData()
+      } else {
+        util.showToast(res.message || '签到失败')
+      }
+    }).catch(() => util.showToast('签到失败'))
   },
 
   loadCreditBalance(userId) {
     api.getCreditBalance(userId).then(res => {
       this.setData({
-        creditBalance: res.balance
-      })
-    })
-
-    api.getUserProfile(userId).then(res => {
-      this.setData({
+        creditBalance: res.balance,
         freeConversions: res.free_conversions_left
       })
     })
@@ -57,8 +86,12 @@ Page({
     })
   },
 
-  watchAd() {
-    wx.showModal({
+  scrollToRecharge() {
+    // 页面本身可滚动，点击后用户自行下滑到充值区域
+    wx.pageScrollTo({ scrollTop: 600, duration: 300 })
+  },
+
+  watchAd() {    wx.showModal({
       title: '观看广告',
       content: '观看完整广告视频可获得 2 积分奖励',
       confirmText: '观看',

@@ -1,4 +1,4 @@
-<view class="container">
+<view class="container {{inputMode === 'text' && !taskId ? 'text-mode-container' : ''}}">
   <!-- 转换信息 -->
   <view class="card convert-info">
     <view class="format-display">
@@ -14,13 +14,36 @@
     </view>
   </view>
 
+  <!-- 输入模式切换（仅 MD 源格式显示） -->
+  <view class="mode-tabs" wx:if="{{isMdSource && !taskId}}">
+    <view class="mode-tab {{inputMode === 'text' ? 'mode-tab-active' : ''}}"
+          bindtap="switchInputMode" data-mode="text">输入文本</view>
+    <view class="mode-tab {{inputMode === 'file' ? 'mode-tab-active' : ''}}"
+          bindtap="switchInputMode" data-mode="file">上传文件</view>
+  </view>
+
   <!-- 文件上传 -->
-  <view class="card" wx:if="{{!fileInfo}}">
+  <view class="card" wx:if="{{!fileInfo && inputMode === 'file'}}">
     <view class="upload-area" bindtap="chooseFile">
       <view class="upload-icon">📁</view>
       <text class="upload-text">点击选择文件</text>
-      <text class="upload-hint">支持最大 50MB</text>
+      <text class="upload-hint">支持最大 10MB</text>
     </view>
+  </view>
+
+  <!-- MD 文本输入 -->
+  <view class="card md-input-card" wx:if="{{inputMode === 'text' && !taskId}}">
+    <textarea
+      class="md-textarea"
+      placeholder="在此输入 Markdown 内容..."
+      bindinput="onMdTextInput"
+      value="{{mdText}}"
+      auto-height="{{false}}"
+      show-confirm-bar="{{false}}"
+      disable-default-padding="{{true}}"
+      adjust-position="{{false}}"
+      maxlength="-1"
+    />
   </view>
 
   <!-- 已选文件 -->
@@ -37,29 +60,39 @@
     </view>
   </view>
 
-  <!-- 积分预估 -->
-  <view class="card credit-estimate" wx:if="{{fileInfo}}">
-    <view class="estimate-row">
-      <text class="estimate-label">预估消耗积分</text>
-      <text class="estimate-value">{{estimatedCredits}}</text>
-    </view>
-    <view class="estimate-row">
-      <text class="estimate-label">当前积分余额</text>
-      <text class="estimate-value {{creditBalance >= estimatedCredits ? 'text-success' : 'text-error'}}">
-        {{creditBalance}}
-      </text>
-    </view>
-  </view>
-
   <!-- 转换按钮 -->
-  <view class="action-buttons" wx:if="{{fileInfo}}">
-    <button class="btn-primary" bindtap="startConvert" disabled="{{converting}}">
+  <view class="action-buttons {{inputMode === 'text' && !taskId ? 'text-mode-actions' : ''}}" wx:if="{{(fileInfo || inputMode === 'text') && !taskId}}">
+    <button
+      class="btn-primary convert-submit {{inputMode === 'text' && hasMdText ? 'convert-submit-ready' : ''}}"
+      bindtap="startConvert"
+      disabled="{{converting || (inputMode === 'text' && !hasMdText)}}"
+    >
       {{converting ? '转换中...' : '开始转换'}}
     </button>
   </view>
 
+  <!-- 积分预估 -->
+  <view class="card credit-estimate {{inputMode === 'text' && !taskId ? 'text-mode-estimate' : ''}}" wx:if="{{(fileInfo || inputMode === 'text') && !taskId}}">
+    <view class="estimate-row" wx:if="{{freeConversionsLeft > 0}}">
+      <text class="estimate-label">免费次数</text>
+      <text class="estimate-value text-success">剩余 {{freeConversionsLeft}} 次（本次免费）</text>
+    </view>
+    <view wx:else>
+      <view class="estimate-row">
+        <text class="estimate-label">预估消耗积分</text>
+        <text class="estimate-value">{{estimatedCredits}}</text>
+      </view>
+      <view class="estimate-row">
+        <text class="estimate-label">当前积分余额</text>
+        <text class="estimate-value {{creditBalance >= estimatedCredits ? 'text-success' : 'text-error'}}">
+          {{creditBalance}}
+        </text>
+      </view>
+    </view>
+  </view>
+
   <!-- 转换进度 -->
-  <view class="card convert-progress" wx:if="{{taskId}}">
+  <view class="card convert-progress" wx:if="{{taskId && (status === 'processing' || status === 'pending')}}">
     <view class="progress-status">
       <text class="status-icon">{{statusIcon}}</text>
       <text class="status-text">{{statusText}}</text>
@@ -71,12 +104,23 @@
 
   <!-- 转换结果 -->
   <view class="card convert-result" wx:if="{{status === 'completed' && downloadUrl}}">
-    <view class="result-success">
-      <text class="success-icon">✓</text>
-      <text class="success-text">转换成功！</text>
+    <view class="result-header">
+      <view class="result-mark">✓</view>
+      <view class="result-copy">
+        <text class="result-title">转换成功</text>
+        <text class="result-desc">{{sourceFormat}} 已转换为 {{targetFormat}}</text>
+      </view>
     </view>
-    <button class="btn-primary" bindtap="downloadFile">下载文件</button>
-    <button class="btn-secondary" bindtap="convertAgain">再次转换</button>
+    <view class="result-file">
+      <text class="result-file-label">文件名</text>
+      <text class="result-file-name">converted.{{targetKey === 'jpeg' ? 'jpg' : targetKey}}</text>
+    </view>
+    <view class="result-actions">
+      <button class="btn-primary result-action-primary" bindtap="previewFile">
+        {{predownloadStatus === 'loading' ? '准备预览中...' : '预览并保存'}}
+      </button>
+    </view>
+    <button class="btn-link" bindtap="convertAgain">再次转换</button>
   </view>
 
   <!-- 转换失败 -->
@@ -88,4 +132,75 @@
     </view>
     <button class="btn-secondary" bindtap="convertAgain">重新转换</button>
   </view>
+
+  <!-- 授权登录弹窗 -->
+  <view class="auth-modal-mask" wx:if="{{showAuthModal}}" bindtap="onAuthCancel">
+    <view class="auth-modal" catchtap="noop">
+      <text class="auth-title">登录后即可使用</text>
+
+      <button class="auth-quick-btn" bindtap="onAuthQuickLogin" disabled="{{loginLoading}}">
+        {{loginLoading ? '登录中...' : '微信一键登录'}}
+      </button>
+
+      <text class="auth-cancel" bindtap="onAuthCancel">暂不登录</text>
+    </view>
+  </view>
+
+  <!-- 积分不足弹窗 -->
+  <view class="auth-modal-mask" wx:if="{{showCreditModal}}" bindtap="onCreditModalClose">
+    <view class="auth-modal credit-modal" catchtap="noop">
+      <view class="credit-modal-icon">💰</view>
+      <text class="auth-title">积分已用完</text>
+      <text class="auth-desc">获取积分后即可继续转换文件</text>
+
+      <view class="credit-options">
+        <view class="credit-option-item" bindtap="onGoRecharge">
+          <view class="credit-option-left">
+            <view class="credit-option-icon ad-icon">🎁</view>
+            <view class="credit-option-info">
+              <text class="credit-option-title">签到 / 邀请好友</text>
+              <text class="credit-option-desc">每日签到 +1，邀请好友双方各 +2</text>
+            </view>
+          </view>
+          <view class="credit-option-reward">
+            <text class="reward-num">+1</text>
+            <text class="reward-label">起</text>
+          </view>
+        </view>
+
+        <view class="credit-option-divider"></view>
+
+        <!-- 看广告：暂时隐藏，待开通流量主后启用
+        <view class="credit-option-item" bindtap="onWatchAd">
+          <view class="credit-option-left">
+            <view class="credit-option-icon ad-icon">📺</view>
+            <view class="credit-option-info">
+              <text class="credit-option-title">看广告得积分</text>
+              <text class="credit-option-desc">观看短视频广告，立即到账</text>
+            </view>
+          </view>
+          <view class="credit-option-reward">
+            <text class="reward-num">+2</text>
+            <text class="reward-label">积分</text>
+          </view>
+        </view>
+        -->
+
+        <!-- 充值选项暂时隐藏，保留代码待开通微信支付后启用 -->
+        <!-- <view class="credit-option-item" bindtap="onGoRecharge">
+          <view class="credit-option-left">
+            <view class="credit-option-icon pay-icon">💳</view>
+            <view class="credit-option-info">
+              <text class="credit-option-title">充值积分</text>
+              <text class="credit-option-desc">¥1 = 10 积分，立即到账</text>
+            </view>
+          </view>
+          <view class="credit-option-arrow">›</view>
+        </view> -->
+      </view>
+
+      <text class="auth-cancel" bindtap="onCreditModalClose">暂不使用</text>
+    </view>
+  </view>
+
 </view>

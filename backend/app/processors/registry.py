@@ -15,7 +15,8 @@ from app.processors.word_processor import (
 )
 from app.processors.image_processor import (
     ImageToPdfProcessor,
-    ImageCompressProcessor
+    ImageCompressProcessor,
+    SvgToPngProcessor
 )
 
 
@@ -39,3 +40,5 @@ def register_all_processors():
     engine.register('jpg', 'compressed', ImageCompressProcessor())
     engine.register('jpeg', 'compressed', ImageCompressProcessor())
     engine.register('png', 'compressed', ImageCompressProcessor())
+
+    engine.register('svg', 'png', SvgToPngProcessor())

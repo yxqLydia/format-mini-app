@@ -16,8 +16,9 @@ markdown2>=2.4.10
 Pillow>=10.2.0
 openpyxl>=3.1.2
 docx2pdf>=0.1.8
-python-docx2txt>=0.8
+docx2txt>=0.8
 img2pdf>=0.5.0
+cairosvg>=2.7.0
 
 # 异步任务队列
 celery>=5.4.0

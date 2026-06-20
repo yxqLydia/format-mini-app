@@ -8,6 +8,10 @@ class CreditChangeType(str, enum.Enum):
     CONSUME = "consume"
     AD_REWARD = "ad_reward"
     FREE = "free"
+    SHARE_REWARD = "share_reward"
+    INVITE_REWARD = "invite_reward"
+    DAILY_CHECKIN = "daily_checkin"
+    CHECKIN_BONUS = "checkin_bonus"
 
 
 class CreditLog(Base):

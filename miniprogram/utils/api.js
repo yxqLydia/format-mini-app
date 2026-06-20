@@ -1,12 +1,22 @@
-const API_BASE = 'http://localhost:8000/api'
+// 统一从 app.globalData 读取，避免多处硬编码 IP 不一致
+function getApiBase() {
+  const app = getApp()
+  return (app && app.globalData && app.globalData.apiBase) || 'http://192.168.0.100:8000/api'
+}
 
 function request(url, options = {}) {
+  const method = options.method || 'GET'
+  const isBodyMethod = method === 'POST' || method === 'PUT' || method === 'DELETE'
+  const header = Object.assign({}, options.header || {})
+  if (isBodyMethod && !header['Content-Type'] && !header['content-type']) {
+    header['Content-Type'] = 'application/json'
+  }
   return new Promise((resolve, reject) => {
     wx.request({
-      url: `${API_BASE}${url}`,
-      method: options.method || 'GET',
+      url: `${getApiBase()}${url}`,
+      method,
       data: options.data || {},
-      header: options.header || {},
+      header,
       success: (res) => {
         if (res.statusCode === 200) {
           resolve(res.data)
@@ -31,6 +41,39 @@ const api = {
   getUserProfile(userId) {
     return request('/auth/profile', {
       data: { user_id: userId }
+    })
+  },
+
+  updateProfile(userId, nickname, avatarUrl) {
+    return request(`/auth/profile?user_id=${userId}`, {
+      method: 'PUT',
+      data: { nickname, avatar_url: avatarUrl }
+    })
+  },
+
+  uploadAvatar(userId, filePath) {
+    return new Promise((resolve, reject) => {
+      wx.uploadFile({
+        url: `${getApiBase()}/auth/upload-avatar?user_id=${userId}`,
+        filePath: filePath,
+        name: 'file',
+        success: (res) => {
+          let data = {}
+          try {
+            data = JSON.parse(res.data)
+          } catch (e) {
+            reject({ errMsg: '响应解析失败', raw: res.data })
+            return
+          }
+
+          if (res.statusCode === 200) {
+            resolve(data)
+          } else {
+            reject({ statusCode: res.statusCode, data })
+          }
+        },
+        fail: reject
+      })
     })
   },
 
@@ -61,6 +104,18 @@ const api = {
     })
   },
 
+  getCheckinStatus(userId) {
+    return request('/credits/checkin-status', {
+      data: { user_id: userId }
+    })
+  },
+
+  checkin(userId) {
+    return request(`/credits/checkin?user_id=${userId}`, {
+      method: 'POST'
+    })
+  },
+
   // 文件转换
   getConvertTypes() {
     return request('/convert/types')
@@ -69,16 +124,35 @@ const api = {
   uploadFile(userId, filePath) {
     return new Promise((resolve, reject) => {
       wx.uploadFile({
-        url: `${API_BASE}/convert/upload`,
+        url: `${getApiBase()}/convert/upload`,
         filePath: filePath,
         name: 'file',
         formData: { user_id: userId },
         success: (res) => {
-          const data = JSON.parse(res.data)
-          resolve(data)
+          let data = {}
+          try {
+            data = JSON.parse(res.data)
+          } catch (e) {
+            reject({ errMsg: '响应解析失败', raw: res.data })
+            return
+          }
+
+          if (res.statusCode === 200) {
+            resolve(data)
+          } else {
+            reject({ statusCode: res.statusCode, data })
+          }
         },
         fail: reject
       })
+    })
+  },
+
+  convertFromText(userId, content, targetFormat) {
+    return request('/convert/text', {
+      method: 'POST',
+      data: { user_id: userId, content, target_format: targetFormat },
+      header: { 'Content-Type': 'application/json' }
     })
   },
 
@@ -104,8 +178,9 @@ const api = {
     })
   },
 
-  getDownloadUrl(fileId) {
-    return `${API_BASE}/files/download/${fileId}`
+  getDownloadUrl(fileId, fileName) {
+    const suffix = fileName ? `/${encodeURIComponent(fileName)}` : ''
+    return `${getApiBase()}/files/download/${fileId}${suffix}`
   }
 }
 

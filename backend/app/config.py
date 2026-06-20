@@ -18,6 +18,14 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "./uploads"
     MAX_FILE_SIZE: int = 50 * 1024 * 1024  # 50MB
 
+    # 微信小程序配置
+    WECHAT_APP_ID: str = ""
+    WECHAT_APP_SECRET: str = ""
+    WECHAT_MOCK_MODE: bool = True  # 开发阶段使用 mock 模式，上线前改为 False
+
+    # 服务器地址（用于生成可访问的文件 URL）
+    SERVER_URL: str = "http://172.16.30.4:8000"
+
     # 转换配置
     RESULT_EXPIRE_HOURS: int = 24
 

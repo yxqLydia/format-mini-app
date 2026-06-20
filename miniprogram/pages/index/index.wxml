@@ -1,82 +1,104 @@
-<view class="container">
-  <!-- 用户信息卡片 -->
-  <view class="card user-card">
-    <view class="user-info">
-      <image class="avatar" src="{{userInfo.avatar_url || '/images/default-avatar.png'}}" />
-      <view class="user-detail">
-        <text class="nickname">{{userInfo.nickname || '未登录'}}</text>
-        <view class="credit-info">
-          <text class="credit-label">积分余额：</text>
-          <text class="credit-value">{{userInfo.credit_balance || 0}}</text>
-          <text class="free-count" wx:if="{{userInfo.free_conversions_left > 0}}">
-            （剩余{{userInfo.free_conversions_left}}次免费）
-          </text>
+<scroll-view class="page-scroll" scroll-y>
+  <!-- Banner 区 -->
+  <view class="banner">
+    <view class="banner-deco deco1"></view>
+    <view class="banner-deco deco2"></view>
+    <view class="banner-deco deco3"></view>
+    <view class="banner-inner">
+      <view class="banner-left">
+        <view class="ai-badge">
+          <text class="ai-badge-icon">✨</text>
+          <text class="ai-badge-text">AI 内容转换</text>
+        </view>
+        <text class="app-name">圆圆转换器</text>
+        <text class="banner-slogan">轻松转换，随时随地</text>
+        <view class="banner-tags">
+          <view class="banner-tag">免费使用</view>
+          <view class="banner-tag">秒速转换</view>
+        </view>
+      </view>
+      <view class="banner-right">
+        <view class="fmt-card fmt-card-1"><text>PDF</text></view>
+        <view class="fmt-card fmt-card-2"><text>Word</text></view>
+        <view class="fmt-card fmt-card-3"><text>PNG</text></view>
+        <view class="fmt-card fmt-card-4"><text>SVG</text></view>
+        <view class="fmt-card fmt-card-5"><text>MD</text></view>
+        <view class="fmt-arrow">⇄</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 常用 / 全部 Tab -->
+  <view class="tab-bar">
+    <view class="tab-item {{activeTab === 'hot' ? 'tab-active' : ''}}"
+          bindtap="switchTab" data-tab="hot">
+      <text>常用</text>
+    </view>
+    <view class="tab-item {{activeTab === 'all' ? 'tab-active' : ''}}"
+          bindtap="switchTab" data-tab="all">
+      <text>全部</text>
+    </view>
+  </view>
+
+  <!-- 常用热门工具 -->
+  <view wx:if="{{activeTab === 'hot'}}">
+    <view class="section-header">
+      <text class="section-title">热门工具</text>
+      <text class="section-sub">大家都在用</text>
+    </view>
+    <view class="hot-grid">
+      <view class="hot-item" wx:for="{{hotTools}}" wx:key="name"
+            bindtap="goConvert" data-source="{{item.source}}" data-target="{{item.target}}">
+        <view class="hot-icon-wrap">
+          <text class="hot-icon">{{item.icon}}</text>
+        </view>
+        <text class="hot-name">{{item.name}}</text>
+        <text class="hot-free">免费</text>
+      </view>
+    </view>
+
+    <!-- 广告位：暂时隐藏，待开通流量主后启用
+    <view class="ad-wrap">
+      <ad unit-id="adunit-xxxxxxxxxxxxxxxx" ad-type="banner"></ad>
+    </view>
+    -->
+  </view>
+
+  <!-- 全部工具分类 -->
+  <view wx:if="{{activeTab === 'all'}}">
+    <view class="section-header">
+      <text class="section-title">全部工具</text>
+      <text class="section-sub">按类型浏览</text>
+    </view>
+    <view class="category-list">
+      <view class="category-card" wx:for="{{categories}}" wx:key="name" wx:for-item="cat">
+        <view class="category-header" style="background:{{cat.bgColor}}">
+          <view class="cat-icon-wrap" style="background:{{cat.color}}">
+            <text class="cat-icon">{{cat.icon}}</text>
+          </view>
+          <text class="cat-name" style="color:{{cat.color}}">{{cat.name}}</text>
+        </view>
+        <view class="cat-tools">
+          <view class="cat-tool-item" wx:for="{{cat.tools}}" wx:key="name" wx:for-item="tool"
+                bindtap="goConvert" data-source="{{tool.source}}" data-target="{{tool.target}}">
+            <text class="cat-tool-name">{{tool.name}}</text>
+            <text class="cat-tool-arrow">›</text>
+          </view>
         </view>
       </view>
     </view>
+
+    <!-- 广告位：暂时隐藏，待开通流量主后启用
+    <view class="ad-wrap">
+      <ad unit-id="adunit-xxxxxxxxxxxxxxxx" ad-type="banner"></ad>
+    </view>
+    -->
   </view>
 
-  <!-- Markdown 转换区 -->
-  <view class="section">
-    <view class="section-title">
-      <text class="title-icon">📝</text>
-      <text class="title-text">Markdown 转换</text>
-    </view>
-    <view class="convert-grid">
-      <view class="convert-item" wx:for="{{markdownConverts}}" wx:key="target" 
-            bindtap="goConvert" data-source="md" data-target="{{item.target}}">
-        <view class="item-icon">{{item.icon}}</view>
-        <text class="item-name">{{item.name}}</text>
-        <text class="item-credit">{{item.credit}}积分</text>
-      </view>
-    </view>
+  <!-- 首页介绍（SEO 关键词区） -->
+  <view class="seo-intro">
+    <text class="seo-intro-text">支持 Markdown 转 PDF、Markdown 转 Word、Markdown 转 HTML，PDF 转 Word、PDF 转图片，Word 转 PDF，以及 JPG、PNG、SVG 图片转 PDF 等多种文件格式在线转换工具，专为 AI 生成内容转换打造。</text>
   </view>
 
-  <!-- PDF 转换区 -->
-  <view class="section">
-    <view class="section-title">
-      <text class="title-icon">📄</text>
-      <text class="title-text">PDF 转换</text>
-    </view>
-    <view class="convert-grid">
-      <view class="convert-item" wx:for="{{pdfConverts}}" wx:key="target"
-            bindtap="goConvert" data-source="pdf" data-target="{{item.target}}">
-        <view class="item-icon">{{item.icon}}</view>
-        <text class="item-name">{{item.name}}</text>
-        <text class="item-credit">{{item.credit}}积分</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- Word 转换区 -->
-  <view class="section">
-    <view class="section-title">
-      <text class="title-icon">📘</text>
-      <text class="title-text">Word 转换</text>
-    </view>
-    <view class="convert-grid">
-      <view class="convert-item" wx:for="{{wordConverts}}" wx:key="target"
-            bindtap="goConvert" data-source="docx" data-target="{{item.target}}">
-        <view class="item-icon">{{item.icon}}</view>
-        <text class="item-name">{{item.name}}</text>
-        <text class="item-credit">{{item.credit}}积分</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 图片转换区 -->
-  <view class="section">
-    <view class="section-title">
-      <text class="title-icon">🖼️</text>
-      <text class="title-text">图片转换</text>
-    </view>
-    <view class="convert-grid">
-      <view class="convert-item" wx:for="{{imageConverts}}" wx:key="target"
-            bindtap="goConvert" data-source="{{item.source}}" data-target="{{item.target}}">
-        <view class="item-icon">{{item.icon}}</view>
-        <text class="item-name">{{item.name}}</text>
-        <text class="item-credit">{{item.credit}}积分</text>
-      </view>
-    </view>
-  </view>
-</view>
+  <view class="bottom-safe"></view>
+</scroll-view>

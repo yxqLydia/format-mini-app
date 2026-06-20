@@ -1,22 +1,47 @@
-<view class="container">
+<scroll-view class="page-scroll" scroll-y>
   <!-- 积分余额卡片 -->
-  <view class="card balance-card">
-    <view class="balance-header">
+  <view class="balance-card">
+    <view class="balance-deco balance-deco1"></view>
+    <view class="balance-deco balance-deco2"></view>
+    <view class="balance-deco balance-deco3"></view>
+    <view class="balance-top">
       <text class="balance-title">我的积分</text>
+      <view class="balance-info" wx:if="{{freeConversions > 0}}">
+        <text class="info-text">{{freeConversions}} 次免费转换</text>
+      </view>
     </view>
     <view class="balance-amount">
       <text class="amount-number">{{creditBalance}}</text>
       <text class="amount-unit">积分</text>
     </view>
-    <view class="balance-info" wx:if="{{freeConversions > 0}}">
-      <text class="info-text">剩余 {{freeConversions}} 次免费转换</text>
+    <!-- 看广告领积分：暂时隐藏，待开通流量主后启用
+    <view class="balance-actions">
+      <view class="balance-btn" bindtap="watchAd">
+        <text class="balance-btn-text">看广告得积分</text>
+      </view>
     </view>
+    -->
   </view>
 
   <!-- 获取积分方式 -->
   <view class="section">
     <view class="section-title">获取积分</view>
-    
+
+    <!-- 每日签到 -->
+    <view class="signin-card">
+      <view class="signin-info">
+        <view class="signin-title-row">
+          <text class="signin-title">每日签到</text>
+          <text class="signin-streak" wx:if="{{checkin.consecutive > 0}}">已连续 {{checkin.consecutive}} 天</text>
+        </view>
+        <text class="signin-desc">{{checkin.checked ? '今日已签到，明日再来' : '签到 +1 积分 · 连续 7 天额外 +3'}}</text>
+      </view>
+      <view class="signin-btn {{checkin.checked ? 'signin-btn-done' : ''}}" catchtap="onCheckin">
+        {{checkin.checked ? '已签到' : '签到'}}
+      </view>
+    </view>
+
+    <!-- 看广告：暂时隐藏，待开通流量主后启用
     <view class="card earn-card" bindtap="watchAd">
       <view class="earn-icon">📺</view>
       <view class="earn-content">
@@ -28,21 +53,30 @@
         <text class="reward-unit">积分</text>
       </view>
     </view>
+    -->
 
-    <view class="card recharge-options">
+    <!-- 广告位：暂时隐藏，待开通流量主后启用
+    <view class="ad-wrap">
+      <ad unit-id="adunit-xxxxxxxxxxxxxxxx" ad-type="banner"></ad>
+    </view>
+    -->
+
+    <!-- 充值选项暂时隐藏，保留代码待开通微信支付后启用 -->
+    <!-- <view class="card recharge-options">
       <view class="option-item" wx:for="{{rechargeOptions}}" wx:key="amount"
             bindtap="recharge" data-amount="{{item.amount}}">
         <view class="option-amount">¥{{item.amount}}</view>
         <view class="option-credits">{{item.credits}}积分</view>
-        <view class="option-badge" wx:if="{{item.badge}}">{{item.badge}}</view>
+        <view class="option-badge" wx:if="{{item.badge}}"
+              style="color:{{item.badgeColor}};background:{{item.badgeBg}}">{{item.badge}}</view>
       </view>
-    </view>
+    </view> -->
   </view>
 
   <!-- 积分记录 -->
   <view class="section">
     <view class="section-title">积分记录</view>
-    
+
     <view class="card history-list" wx:if="{{creditHistory.length > 0}}">
       <view class="history-item" wx:for="{{creditHistory}}" wx:key="id">
         <view class="history-info">
@@ -60,4 +94,6 @@
       <text class="empty-text">暂无积分记录</text>
     </view>
   </view>
-</view>
+
+  <view class="bottom-safe"></view>
+</scroll-view>
