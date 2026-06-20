@@ -29,14 +29,20 @@ class WordToPdfProcessor(BaseProcessor):
         return input_path.endswith('.docx')
 
     def convert(self, input_path: str, output_path: str) -> bool:
+        import sys
+        if sys.platform != 'win32':
+            raise RuntimeError("Word 转 PDF 仅支持 Windows 服务器（依赖本机 Microsoft Word）")
+
+        # docx2pdf 通过 COM 调用 Word。后台任务跑在非主线程，
+        # 必须先 CoInitialize，否则会抛 "CoInitialize has not been called"。
+        import pythoncom
+        pythoncom.CoInitialize()
         try:
-            import sys
-            if sys.platform == 'win32':
-                from docx2pdf import convert
-                convert(input_path, output_path)
-                return True
-            else:
-                return False
-        except Exception as e:
-            print(f"Word to PDF conversion error: {e}")
-            return False
+            from docx2pdf import convert
+            convert(input_path, output_path)
+        finally:
+            pythoncom.CoUninitialize()
+
+        if not os.path.exists(output_path):
+            raise RuntimeError("Word 转 PDF 未生成输出文件，请确认服务器已安装 Microsoft Word（不支持 WPS）")
+        return True

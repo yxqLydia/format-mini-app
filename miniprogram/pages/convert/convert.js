@@ -22,6 +22,7 @@ Page({
     status: '',
     statusText: '',
     statusIcon: '',
+    progress: 0,
     resultFileId: '',
     downloadUrl: '',
     previewTempFilePath: '',
@@ -29,6 +30,7 @@ Page({
     predownloadStatus: '',
     errorMessage: '',
     pollTimer: null,
+    progressTimer: null,
     // 授权弹窗
     showAuthModal: false,
     loginLoading: false,
@@ -56,6 +58,9 @@ Page({
   onUnload() {
     if (this.data.pollTimer) {
       clearInterval(this.data.pollTimer)
+    }
+    if (this.data.progressTimer) {
+      clearInterval(this.data.progressTimer)
     }
   },
 
@@ -215,6 +220,9 @@ Page({
       type: wx.chooseFile ? 'all' : 'file',
       success: (res) => {
         const file = res.tempFiles[0]
+        if (!this._validateFileExt(file.name)) {
+          return
+        }
         if (file.size > 10 * 1024 * 1024) {
           util.showToast('文件大小不能超过 10MB')
           return
@@ -278,6 +286,37 @@ Page({
   // 积分弹窗：关闭
   onCreditModalClose() {
     this.setData({ showCreditModal: false, pendingFile: null })
+  },
+
+  // 校验所选文件扩展名是否匹配当前转换入口的源格式
+  // 返回 true 表示通过；不通过会弹提示并返回 false
+  _validateFileExt(fileName) {
+    const source = this.data.sourceKey
+    // 每个源格式允许的扩展名（含常见别名）
+    const allowMap = {
+      md: ['md', 'markdown'],
+      docx: ['docx'],
+      pdf: ['pdf'],
+      jpg: ['jpg', 'jpeg'],
+      jpeg: ['jpg', 'jpeg'],
+      png: ['png'],
+      svg: ['svg'],
+      txt: ['txt'],
+      html: ['html', 'htm']
+    }
+    const allow = allowMap[source] || [source]
+    const dot = (fileName || '').lastIndexOf('.')
+    const ext = dot >= 0 ? fileName.slice(dot + 1).toLowerCase() : ''
+
+    if (!ext) {
+      util.showToast('无法识别文件格式，请上传 ' + this.data.sourceFormat + ' 文件')
+      return false
+    }
+    if (allow.indexOf(ext) === -1) {
+      util.showToast('请上传 ' + this.data.sourceFormat + ' 文件')
+      return false
+    }
+    return true
   },
 
   _setFile(file, estimatedCredits) {
@@ -360,6 +399,7 @@ Page({
           statusText: '转换中...',
           statusIcon: '⏳'
         })
+        this.startProgress()
         this.startPolling()
       }).catch(err => {
         util.hideLoading()
@@ -381,12 +421,46 @@ Page({
         statusText: '转换中...',
         statusIcon: '⏳'
       })
+      this.startProgress()
       this.startPolling()
     }).catch(err => {
       util.hideLoading()
       util.showToast('转换失败：' + (err.data && err.data.detail || err.errMsg || '未知错误'))
       this.setData({ converting: false })
     })
+  },
+
+  // 启动前端模拟进度条：平滑爬升，接近终点放缓，永不自动到 100%
+  startProgress() {
+    if (this.data.progressTimer) clearInterval(this.data.progressTimer)
+    this.setData({ progress: 5 })
+    const progressTimer = setInterval(() => {
+      const cur = this.data.progress
+      // 越接近 95% 步进越小，营造“快完成但还在处理”的真实感
+      let step
+      if (cur < 60) step = 4
+      else if (cur < 85) step = 1.5
+      else step = 0.4
+      const next = Math.min(95, cur + step)
+      this.setData({ progress: Math.round(next) })
+    }, 400)
+    this.setData({ progressTimer })
+  },
+
+  // 完成时把进度补满到 100%，再停掉定时器
+  finishProgress() {
+    if (this.data.progressTimer) {
+      clearInterval(this.data.progressTimer)
+      this.setData({ progressTimer: null })
+    }
+    this.setData({ progress: 100 })
+  },
+
+  stopProgress() {
+    if (this.data.progressTimer) {
+      clearInterval(this.data.progressTimer)
+      this.setData({ progressTimer: null })
+    }
   },
 
   startPolling() {
@@ -400,10 +474,12 @@ Page({
     api.getConvertResult(this.data.taskId).then(res => {
       if (res.status === 'completed') {
         clearInterval(this.data.pollTimer)
+        this.finishProgress()
         this.setData({
           status: 'completed',
           statusText: '转换完成',
           statusIcon: '✓',
+          progress: 100,
           resultFileId: res.result_file_id,
           downloadUrl: res.download_url,
           previewTempFilePath: '',
@@ -415,6 +491,7 @@ Page({
         this.predownloadFile()
       } else if (res.status === 'failed') {
         clearInterval(this.data.pollTimer)
+        this.stopProgress()
         this.setData({
           status: 'failed',
           statusText: '转换失败',
@@ -510,10 +587,12 @@ Page({
 
   convertAgain() {
     if (this.data.pollTimer) clearInterval(this.data.pollTimer)
+    this.stopProgress()
     this.setData({
       fileInfo: null, fileSize: '', estimatedCredits: 0,
       mdText: '', hasMdText: false,
       converting: false, taskId: '', status: '',
+      progress: 0,
       resultFileId: '', downloadUrl: '',
       previewTempFilePath: '', previewFileType: '', predownloadStatus: '',
       errorMessage: '', pollTimer: null

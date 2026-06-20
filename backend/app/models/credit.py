@@ -12,6 +12,7 @@ class CreditChangeType(str, enum.Enum):
     INVITE_REWARD = "invite_reward"
     DAILY_CHECKIN = "daily_checkin"
     CHECKIN_BONUS = "checkin_bonus"
+    REFUND = "refund"
 
 
 class CreditLog(Base):

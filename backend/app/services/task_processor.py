@@ -5,6 +5,7 @@ from app.core.database import SessionLocal
 from app.models.task import TaskStatus
 from app.models.file import FileRecord
 from app.services.convert_service import ConvertService
+from app.services.credit_service import CreditService
 from app.config import settings
 
 
@@ -64,12 +65,21 @@ class TaskProcessor:
                 )
                 return True
             else:
+                # 转换失败：退还扣除的积分/免费次数（幂等）
+                CreditService.refund_for_task(db, task.user_id, task.credit_cost, task.task_id)
                 ConvertService.update_task_status(
                     db, task_id, TaskStatus.FAILED, error_message=error_msg
                 )
                 return False
         except Exception as e:
             db.rollback()
+            # 异常失败同样退还
+            try:
+                task = ConvertService.get_task_by_id(db, task_id)
+                if task:
+                    CreditService.refund_for_task(db, task.user_id, task.credit_cost, task.task_id)
+            except Exception:
+                pass
             ConvertService.update_task_status(
                 db, task_id, TaskStatus.FAILED, error_message=str(e)
             )

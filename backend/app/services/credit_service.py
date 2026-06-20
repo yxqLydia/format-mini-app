@@ -85,6 +85,54 @@ class CreditService:
         return True
 
     @staticmethod
+    def refund_for_task(
+        db: Session,
+        user_id: int,
+        credit_cost: int,
+        task_id: str
+    ) -> bool:
+        """转换失败时退还。credit_cost>0 表示当时扣的是积分，退还积分；
+        ==0 表示当时用的是免费次数，退还免费次数。幂等：同一任务不重复退。"""
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            return False
+
+        # 幂等：该任务已退过则跳过
+        already = db.query(CreditLog).filter(
+            CreditLog.user_id == user_id,
+            CreditLog.change_type == CreditChangeType.REFUND,
+            CreditLog.description.like(f"%{task_id}%")
+        ).first()
+        if already:
+            return False
+
+        if credit_cost > 0:
+            # 退还积分并记一条流水
+            user.credit_balance += credit_cost
+            log = CreditLog(
+                user_id=user_id,
+                change_type=CreditChangeType.REFUND,
+                amount=credit_cost,
+                balance_after=user.credit_balance,
+                description=f"转换失败退还(任务{task_id})"
+            )
+            db.add(log)
+            db.commit()
+        else:
+            # 当时用的是免费次数，还回一次（不产生积分流水，但记录退还以保证幂等）
+            user.free_conversions_left += 1
+            log = CreditLog(
+                user_id=user_id,
+                change_type=CreditChangeType.REFUND,
+                amount=0,
+                balance_after=user.credit_balance,
+                description=f"转换失败退还免费次数(任务{task_id})"
+            )
+            db.add(log)
+            db.commit()
+        return True
+
+    @staticmethod
     def get_credit_history(
         db: Session,
         user_id: int,

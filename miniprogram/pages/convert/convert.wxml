@@ -97,9 +97,10 @@
       <text class="status-icon">{{statusIcon}}</text>
       <text class="status-text">{{statusText}}</text>
     </view>
-    <view class="progress-bar" wx:if="{{status === 'processing'}}">
-      <view class="progress-fill"></view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progress}}%"></view>
     </view>
+    <text class="progress-percent">{{progress}}%</text>
   </view>
 
   <!-- 转换结果 -->

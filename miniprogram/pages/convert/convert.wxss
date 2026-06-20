@@ -264,22 +264,27 @@
 }
 
 .progress-bar {
-  height: 8rpx;
+  height: 12rpx;
   background-color: #F0F0F0;
-  border-radius: 4rpx;
+  border-radius: 6rpx;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  width: 100%;
+  width: 0;
   background: linear-gradient(90deg, #4A90E2, #667eea);
-  animation: progress 1.5s ease-in-out infinite;
+  border-radius: 6rpx;
+  transition: width 0.4s ease;
 }
 
-@keyframes progress {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+.progress-percent {
+  display: block;
+  text-align: center;
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #667eea;
 }
 
 .convert-result {

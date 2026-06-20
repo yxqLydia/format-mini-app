@@ -2,8 +2,8 @@ App({
   globalData: {
     userInfo: null,
     userId: null,
-    apiBase: 'http://192.168.0.100:8000/api',
-    serverUrl: 'http://192.168.0.100:8000'
+    apiBase: 'http://192.168.0.102:8000/api',
+    serverUrl: 'http://192.168.0.102:8000'
   },
 
   // 将相对路径 URL 转为完整 URL（兼容新旧数据）
