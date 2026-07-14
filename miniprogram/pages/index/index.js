@@ -1,16 +1,18 @@
+const app = getApp()
+
 Page({
   data: {
     activeTab: 'hot',
     hotTools: [
-      { source: 'md', target: 'pdf', name: 'MD → PDF', icon: '📄' },
-      { source: 'md', target: 'docx', name: 'MD → Word', icon: '📘' },
       { source: 'pdf', target: 'docx', name: 'PDF → Word', icon: '📝' },
       { source: 'docx', target: 'pdf', name: 'Word → PDF', icon: '🔄' },
+      { source: 'doc', target: 'docx', name: 'DOC → DOCX', icon: '📃' },
+      { source: 'md', target: 'pdf', name: 'MD → PDF', icon: '📄' },
+      { source: 'md', target: 'docx', name: 'MD → Word', icon: '📘' },
       { source: 'jpg', target: 'pdf', name: '图片 → PDF', icon: '🖼️' },
       { source: 'svg', target: 'png', name: 'SVG → PNG', icon: '🎨' },
       { source: 'md', target: 'html', name: 'MD → HTML', icon: '🌐' },
-      { source: 'pdf', target: 'jpg', name: 'PDF → 图片', icon: '🖼️' },
-      { source: 'md', target: 'txt', name: 'MD → TXT', icon: '📃' }
+      { source: 'pdf', target: 'jpg', name: 'PDF → 图片', icon: '🖼️' }
     ],
     categories: [
       {
@@ -23,6 +25,17 @@ Page({
           { source: 'md', target: 'docx', name: 'MD → Word' },
           { source: 'md', target: 'txt', name: 'MD → TXT' },
           { source: 'md', target: 'html', name: 'MD → HTML' }
+        ]
+      },
+      {
+        name: 'Word 工具',
+        icon: '📘',
+        color: '#4A90D9',
+        bgColor: '#EEF5FC',
+        tools: [
+          { source: 'doc', target: 'docx', name: 'DOC → DOCX' },
+          { source: 'docx', target: 'pdf', name: 'Word → PDF' },
+          { source: 'docx', target: 'txt', name: 'Word → TXT' }
         ]
       },
       {
@@ -69,5 +82,21 @@ Page({
     wx.navigateTo({
       url: `/pages/convert/convert?source=${source}&target=${target}`
     })
+  },
+
+  onShareAppMessage() {
+    const code = (app.globalData.userInfo && app.globalData.userInfo.invite_code) || ''
+    return {
+      title: '圆圆转换器 · 文档格式一键转换',
+      path: code ? `/pages/index/index?invite_code=${code}` : '/pages/index/index'
+    }
+  },
+
+  onShareTimeline() {
+    const code = (app.globalData.userInfo && app.globalData.userInfo.invite_code) || ''
+    return {
+      title: '圆圆转换器 · 文档格式一键转换',
+      query: code ? `invite_code=${code}` : ''
+    }
   }
 })

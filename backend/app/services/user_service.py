@@ -50,6 +50,22 @@ class UserService:
         db.add(user)
         db.commit()
         db.refresh(user)
+
+        # 新用户注册成功后，给邀请人发放邀请奖励（被邀请人本身不发）。
+        # create_user 仅在新用户首次注册时调用，后续登录走 get_or_create_user 的现有分支，
+        # 因此天然幂等，不会重复发放。description 含 "邀请用户{id}"，与 claim_invite_reward
+        # 的幂等检查模式一致，避免旧触发点重复发放。
+        if invited_by:
+            from app.services.credit_service import CreditService
+            from app.models.credit import CreditChangeType
+            CreditService.add_credit(
+                db,
+                invited_by,
+                CreditService.INVITE_REWARD_AMOUNT,
+                CreditChangeType.INVITE_REWARD,
+                description=f"邀请用户{user.id}注册奖励"
+            )
+
         return user
 
     @staticmethod

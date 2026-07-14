@@ -6,7 +6,6 @@ from app.services.convert_service import ConvertService
 from app.services.file_service import FileService
 from app.services.credit_service import CreditService
 from app.services.task_processor import TaskProcessor
-from app.models.user import User
 from app.schemas.convert import (
     ConvertTypesResponse,
     ConvertExecuteRequest,
@@ -29,6 +28,7 @@ class TextConvertRequest(BaseModel):
     user_id: int
     content: str
     target_format: str
+    source_format: str = "md"
 
 
 @router.post("/text", response_model=ConvertExecuteResponse)
@@ -37,7 +37,8 @@ def convert_from_text(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db)
 ):
-    """将文本内容（MD）保存为文件后执行转换"""
+    """将文本内容（MD / SVG 等）保存为文件后执行转换"""
+    source = request.source_format.lower()
     content_bytes = request.content.encode('utf-8')
     if len(content_bytes) > settings.MAX_FILE_SIZE:
         raise HTTPException(status_code=400, detail="内容过长")
@@ -47,7 +48,7 @@ def convert_from_text(
         os.makedirs(upload_dir)
 
     file_id = str(uuid.uuid4())
-    file_path = os.path.join(upload_dir, f"{file_id}.md")
+    file_path = os.path.join(upload_dir, f"{file_id}.{source}")
     with open(file_path, "wb") as f:
         f.write(content_bytes)
 
@@ -56,22 +57,22 @@ def convert_from_text(
     file_record = FR(
         file_id=file_id,
         user_id=request.user_id,
-        file_name="input.md",
+        file_name=f"input.{source}",
         file_size=len(content_bytes),
         file_path=file_path,
-        file_format="md",
+        file_format=source,
         is_result=0
     )
     db.add(file_record)
     db.commit()
     db.refresh(file_record)
 
-    estimated_credits = CreditService.calculate_credit_cost("md", request.target_format, len(content_bytes))
+    estimated_credits = CreditService.calculate_credit_cost(source, request.target_format, len(content_bytes))
 
     free_before = CreditService.get_free_conversions_left(db, request.user_id)
     success = CreditService.consume_credit(
         db, request.user_id, estimated_credits,
-        f"md → {request.target_format} 转换"
+        f"{source} → {request.target_format} 转换"
     )
     if not success:
         raise HTTPException(status_code=400, detail="积分不足")
@@ -80,7 +81,7 @@ def convert_from_text(
     task = ConvertService.create_task(
         db,
         user_id=request.user_id,
-        source_format="md",
+        source_format=source,
         target_format=request.target_format,
         source_file_id=file_record.id,
         credit_cost=actual_credit_cost
@@ -162,12 +163,6 @@ def execute_conversion(
     if not success:
         raise HTTPException(status_code=400, detail="积分不足")
     actual_credit_cost = 0 if free_before > 0 else estimated_credits
-
-    # 自动触发邀请奖励（被邀请人首次扣费转换时）
-    if actual_credit_cost > 0:
-        user = db.query(User).filter(User.id == user_id).first()
-        if user and user.invited_by:
-            CreditService.try_award_invite_on_first_conversion(db, user)
 
     task = ConvertService.create_task(
         db,

@@ -2,8 +2,8 @@ App({
   globalData: {
     userInfo: null,
     userId: null,
-    apiBase: 'http://192.168.0.102:8000/api',
-    serverUrl: 'http://192.168.0.102:8000'
+    apiBase: 'http://172.16.50.159:8000/api',
+    serverUrl: 'http://172.16.50.159:8000'
   },
 
   // 将相对路径 URL 转为完整 URL（兼容新旧数据）
@@ -16,6 +16,13 @@ App({
   onLaunch(options) {
     this.parseInviteCode(options)
     this.checkLogin()
+  },
+
+  onShow(options) {
+    // 冷启动走 onLaunch；但若小程序已在后台运行（如体验者先扫码进过、再点分享卡片），
+    // onLaunch 不会再触发，onShow 会带上分享链接的 query，这里补一次解析。
+    // parseInviteCode 只在检测到码时才写入，未带码的前台切换不会清空已有值。
+    this.parseInviteCode(options)
   },
 
   // 从分享链接里解析邀请码（query.invite_code 或 scene 解码后的 invite_code）
@@ -58,7 +65,11 @@ App({
   },
 
   // 静默登录（仅获取 openid，不需要用户授权）
-  silentLogin() {
+  // inviteCode：调用方显式传入的邀请码（如登录弹窗输入框）；不传则回退到分享链接带来的 pendingInviteCode。
+  // 无论用哪个，都把 pendingInviteCode 取走并清空，避免后续重复绑定。
+  silentLogin(inviteCode) {
+    const pending = this.consumeInviteCode()
+    const code = (inviteCode !== undefined ? inviteCode : pending) || null
     return new Promise((resolve, reject) => {
       wx.login({
         success: (res) => {
@@ -68,7 +79,7 @@ App({
               url: `${this.globalData.apiBase}/auth/login`,
               method: 'POST',
               header: { 'Content-Type': 'application/json' },
-              data: { code: res.code, invited_by_code: this.consumeInviteCode() },
+              data: { code: res.code, invited_by_code: code },
               timeout: 10000,
               success: (response) => {
                 console.log('[silentLogin] 后端响应:', response.statusCode, response.data)
@@ -103,7 +114,9 @@ App({
   },
 
   // 登录并更新用户信息（昵称+头像），用于授权弹窗确认后调用
-  loginWithProfile(nickname, avatarUrl) {
+  loginWithProfile(nickname, avatarUrl, inviteCode) {
+    const pending = this.consumeInviteCode()
+    const code = (inviteCode !== undefined ? inviteCode : pending) || null
     return new Promise((resolve, reject) => {
       wx.login({
         success: (res) => {
@@ -112,7 +125,7 @@ App({
               url: `${this.globalData.apiBase}/auth/login`,
               method: 'POST',
               header: { 'Content-Type': 'application/json' },
-              data: { code: res.code, nickname, avatar_url: avatarUrl, invited_by_code: this.consumeInviteCode() },
+              data: { code: res.code, nickname, avatar_url: avatarUrl, invited_by_code: code },
               success: (response) => {
                 if (response.statusCode === 200 && response.data) {
                   response.data.avatar_url = this.resolveUrl(response.data.avatar_url)

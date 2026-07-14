@@ -25,6 +25,7 @@ function formatFileSize(bytes) {
 function getFormatName(format) {
   const formatMap = {
     'md': 'Markdown',
+    'doc': 'Word 97-2003',
     'docx': 'Word',
     'pdf': 'PDF',
     'txt': 'TXT',

@@ -390,6 +390,31 @@ page {
 
 .login-quick-btn::after { border: none; }
 
+/* 登录弹窗：邀请码输入 */
+.login-invite-row {
+  margin-bottom: 28rpx;
+}
+
+.login-invite-label {
+  display: block;
+  font-size: 24rpx;
+  color: #8A8A99;
+  margin-bottom: 12rpx;
+}
+
+.login-invite-input {
+  width: 100%;
+  height: 80rpx;
+  background: #F7F5FF;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+  color: #333;
+  border: 2rpx solid #E0DAFF;
+  box-sizing: border-box;
+}
+
 /* ── 编辑资料弹窗中的头像昵称 ── */
 .login-modal-avatar-row {
   display: flex;

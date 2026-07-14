@@ -14,8 +14,8 @@
     </view>
   </view>
 
-  <!-- 输入模式切换（仅 MD 源格式显示） -->
-  <view class="mode-tabs" wx:if="{{isMdSource && !taskId}}">
+  <!-- 输入模式切换（仅可粘贴文本的源格式：MD / SVG） -->
+  <view class="mode-tabs" wx:if="{{isTextSource && !taskId}}">
     <view class="mode-tab {{inputMode === 'text' ? 'mode-tab-active' : ''}}"
           bindtap="switchInputMode" data-mode="text">输入文本</view>
     <view class="mode-tab {{inputMode === 'file' ? 'mode-tab-active' : ''}}"
@@ -35,7 +35,7 @@
   <view class="card md-input-card" wx:if="{{inputMode === 'text' && !taskId}}">
     <textarea
       class="md-textarea"
-      placeholder="在此输入 Markdown 内容..."
+      placeholder="{{isMdSource ? '在此输入 Markdown 内容...' : '粘贴 SVG 代码...'}}"
       bindinput="onMdTextInput"
       value="{{mdText}}"
       auto-height="{{false}}"

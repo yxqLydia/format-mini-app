@@ -9,6 +9,7 @@ Page({
     sourceFormat: '',
     targetFormat: '',
     isMdSource: false,
+    isTextSource: false,  // md / svg 等可粘贴文本的源格式
     inputMode: 'text',   // 'file' | 'text'
     mdText: '',
     hasMdText: false,
@@ -44,13 +45,15 @@ Page({
 
   onLoad(options) {
     const isMdSource = options.source === 'md'
+    const isTextSource = ['md', 'svg'].includes(options.source)
     this.setData({
       sourceKey: options.source,
       targetKey: options.target,
       sourceFormat: util.getFormatName(options.source),
       targetFormat: util.getFormatName(options.target),
       isMdSource,
-      inputMode: isMdSource ? 'text' : 'file'
+      isTextSource,
+      inputMode: isTextSource ? 'text' : 'file'
     })
     this.loadUserStatus()
   },
@@ -295,6 +298,7 @@ Page({
     // 每个源格式允许的扩展名（含常见别名）
     const allowMap = {
       md: ['md', 'markdown'],
+      doc: ['doc'],
       docx: ['docx'],
       pdf: ['pdf'],
       jpg: ['jpg', 'jpeg'],
@@ -335,7 +339,7 @@ Page({
     const source = this.data.sourceKey
     const target = this.data.targetKey
     const lowCostPairs = ['md-txt', 'txt-md', 'md-html', 'html-md']
-    const mediumCostPairs = ['md-docx', 'md-pdf', 'docx-txt', 'docx-pdf', 'pdf-docx', 'jpg-pdf', 'jpeg-pdf', 'png-pdf', 'jpg-docx', 'jpeg-docx', 'png-docx']
+    const mediumCostPairs = ['md-docx', 'md-pdf', 'docx-txt', 'docx-pdf', 'doc-docx', 'pdf-docx', 'jpg-pdf', 'jpeg-pdf', 'png-pdf', 'jpg-docx', 'jpeg-docx', 'png-docx', 'svg-png']
     const pair = `${source}-${target}`
     let base = 5
     if (lowCostPairs.includes(pair)) base = 1
@@ -370,7 +374,7 @@ Page({
     const { inputMode, mdText, creditBalance, estimatedCredits, freeConversionsLeft } = this.data
 
     if (inputMode === 'text' && !mdText.trim()) {
-      util.showToast('请输入 Markdown 内容')
+      util.showToast(this.data.isMdSource ? '请输入 Markdown 内容' : '请粘贴 SVG 代码')
       return
     }
 
@@ -391,7 +395,7 @@ Page({
 
     if (inputMode === 'text') {
       util.showLoading('开始转换...')
-      api.convertFromText(userId, mdText, this.data.targetKey).then(convertRes => {
+      api.convertFromText(userId, mdText, this.data.targetKey, this.data.sourceKey).then(convertRes => {
         util.hideLoading()
         this.setData({
           taskId: convertRes.task_id,

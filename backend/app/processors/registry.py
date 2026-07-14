@@ -11,7 +11,8 @@ from app.processors.pdf_processor import (
 )
 from app.processors.word_processor import (
     WordToTxtProcessor,
-    WordToPdfProcessor
+    WordToPdfProcessor,
+    DocToDocxProcessor
 )
 from app.processors.image_processor import (
     ImageToPdfProcessor,
@@ -32,6 +33,8 @@ def register_all_processors():
 
     engine.register('docx', 'txt', WordToTxtProcessor())
     engine.register('docx', 'pdf', WordToPdfProcessor())
+
+    engine.register('doc', 'docx', DocToDocxProcessor())
 
     engine.register('jpg', 'pdf', ImageToPdfProcessor())
     engine.register('jpeg', 'pdf', ImageToPdfProcessor())

@@ -1,7 +1,7 @@
 // 统一从 app.globalData 读取，避免多处硬编码 IP 不一致
 function getApiBase() {
   const app = getApp()
-  return (app && app.globalData && app.globalData.apiBase) || 'http://192.168.0.100:8000/api'
+  return (app && app.globalData && app.globalData.apiBase) || 'http://172.16.50.159:8000/api'
 }
 
 function request(url, options = {}) {
@@ -148,10 +148,10 @@ const api = {
     })
   },
 
-  convertFromText(userId, content, targetFormat) {
+  convertFromText(userId, content, targetFormat, sourceFormat = 'md') {
     return request('/convert/text', {
       method: 'POST',
-      data: { user_id: userId, content, target_format: targetFormat },
+      data: { user_id: userId, content, target_format: targetFormat, source_format: sourceFormat },
       header: { 'Content-Type': 'application/json' }
     })
   },

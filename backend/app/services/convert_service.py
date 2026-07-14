@@ -110,6 +110,7 @@ class ConvertService:
             ('pdf', 'jpeg'): 'PDF → 图片',
             ('docx', 'pdf'): 'Word → PDF',
             ('docx', 'txt'): 'Word → TXT',
+            ('doc', 'docx'):  'DOC → DOCX',
             ('jpg', 'pdf'):  '图片 → PDF',
             ('jpeg', 'pdf'): '图片 → PDF',
             ('png', 'pdf'):  '图片 → PDF',

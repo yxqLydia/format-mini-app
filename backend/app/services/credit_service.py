@@ -173,9 +173,11 @@ class CreditService:
         medium_cost_pairs = [
             ('md', 'docx'), ('md', 'pdf'),
             ('docx', 'txt'), ('docx', 'pdf'),
+            ('doc', 'docx'),
             ('pdf', 'docx'),
             ('jpg', 'pdf'), ('png', 'pdf'), ('jpeg', 'pdf'),
-            ('jpg', 'docx'), ('png', 'docx'), ('jpeg', 'docx')
+            ('jpg', 'docx'), ('png', 'docx'), ('jpeg', 'docx'),
+            ('svg', 'png')
         ]
 
         pair = (source_format.lower(), target_format.lower())

@@ -9,6 +9,7 @@ Page({
     memberLevelText: '普通会员',
     showLoginModal: false,
     loginLoading: false,
+    inviteCodeInput: '',
     // 编辑资料弹窗
     showEditModal: false,
     editAvatarUrl: '',
@@ -72,13 +73,18 @@ Page({
 
   handleLogin() {
     if (app.isLoggedIn()) return
-    this.setData({ showLoginModal: true, loginLoading: false })
+    // 分享链接带进来的邀请码自动填入输入框，用户可改可清空
+    this.setData({
+      showLoginModal: true,
+      loginLoading: false,
+      inviteCodeInput: app.globalData.pendingInviteCode || ''
+    })
   },
 
   wechatQuickLogin() {
     console.log('[登录] 微信一键登录按钮被点击')
     this.setData({ loginLoading: true })
-    app.silentLogin().then(userInfo => {
+    app.silentLogin(this.data.inviteCodeInput).then(userInfo => {
       const remoteUrl = userInfo.avatar_url
       app.downloadAvatarToLocal(remoteUrl).then(localPath => {
         userInfo.avatar_url = localPath || remoteUrl
@@ -107,6 +113,10 @@ Page({
 
   closeLoginModal() {
     this.setData({ showLoginModal: false })
+  },
+
+  onInviteCodeInput(e) {
+    this.setData({ inviteCodeInput: e.detail.value })
   },
 
   // ── 编辑资料 ──
@@ -264,7 +274,7 @@ Page({
   onShareAppMessage() {
     const code = this.data.inviteCode
     return {
-      title: '圆圆转换器 · AI 内容一键转 Word，复制粘贴不再排版乱',
+      title: '圆圆转换器 · 文档格式一键转换',
       path: code ? `/pages/index/index?invite_code=${code}` : '/pages/index/index'
     }
   },
@@ -273,7 +283,7 @@ Page({
     const code = this.data.inviteCode
     const query = code ? `invite_code=${code}` : ''
     return {
-      title: '圆圆转换器 · AI 内容一键转 Word',
+      title: '圆圆转换器 · 文档格式一键转换',
       query
     }
   },
