@@ -1,0 +1,9 @@
+services:
+  api:
+    image: ${IMAGE_REPOSITORY}:${IMAGE_TAG:-latest}
+    env_file: ./backend/.env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /opt/format-conversion/uploads:/data/uploads
+    restart: unless-stopped
