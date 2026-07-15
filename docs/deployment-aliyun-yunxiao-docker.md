@@ -8,7 +8,7 @@
 
 ## 首次准备
 
-1. 在 ACR 创建私有命名空间与仓库 `format-conversion`。
+1. 在 ACR 创建私有命名空间与仓库 `format-conversion`。后端基础镜像固定为阿里云官方 Alibaba Cloud Linux 3 镜像 `alibaba-cloud-linux-3-registry.cn-hangzhou.cr.aliyuncs.com/alinux3/python:3.11.1`，无需导入 Docker Hub 基础镜像。
 2. 在 RDS 创建数据库和最小权限账号。
 3. ECS 安装 Docker Engine、Docker Compose plugin 与 Nginx；安全组仅开放 `80`、`443`，不开放 `8000`。
 4. 将本仓库的 `docker-compose.yml` 放至 ECS `/opt/format-conversion/docker-compose.yml`，创建目录：
